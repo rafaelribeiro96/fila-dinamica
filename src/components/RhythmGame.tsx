@@ -390,7 +390,7 @@ const RhythmGame: React.FC = () => {
       <div className="glass-card p-5 border-outline-variant/15 flex flex-col space-y-3">
         <h3 className="font-montserrat font-bold text-xs text-primary tracking-widest uppercase flex items-center gap-1.5 border-b border-outline-variant/10 pb-2">
           <span className="material-symbols-outlined text-xs">leaderboard</span>
-          Stitch Community High Scores
+          FilaVibe Community High Scores
         </h3>
         <div className="space-y-2">
           {highScores.map((scoreEntry, index) => (

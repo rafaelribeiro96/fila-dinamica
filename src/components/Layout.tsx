@@ -71,7 +71,7 @@ const Layout: React.FC = () => {
           <div className="bg-surface-container-high border border-outline-variant/30 rounded-full px-4 py-1 flex items-center space-x-2">
             <span className="w-2.5 h-2.5 rounded-full bg-primary-container animate-pulse shadow-[0_0_8px_rgba(170,240,209,0.6)]"></span>
             <span className="text-xs font-montserrat font-semibold tracking-wide text-on-surface">
-              MBA Software Engineering - UFRJ
+              Conexão Segura SSL
             </span>
           </div>
 
@@ -130,12 +130,11 @@ const Layout: React.FC = () => {
       {/* Universal Footer */}
       <footer className="w-full bg-surface-dim/30 border-t border-outline-variant/10 px-6 py-4 flex flex-col md:flex-row items-center justify-between text-xs text-on-surface-variant font-inter">
         <div>
-          <span>© 2026 FilaVibe Experience. Desenvolvido para fins acadêmicos.</span>
+          <span>© 2026 FilaVibe. Todos os direitos reservados.</span>
         </div>
         <div className="flex space-x-6 mt-2 md:mt-0 font-montserrat font-semibold">
-          <span>MBA Engenharia de Software - UFRJ</span>
-          <span>Protótipo Stitch v2.0</span>
-          <span>Página 1 de 4</span>
+          <span>Parceiro Oficial de Bilhetagem</span>
+          <span>Suporte 24/7</span>
         </div>
       </footer>
     </div>

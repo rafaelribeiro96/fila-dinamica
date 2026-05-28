@@ -4,7 +4,7 @@ import { useQueue } from '../context/QueueContext';
 const ShowCatalog: React.FC = () => {
   const { shows, joinQueue } = useQueue();
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeFilter, setActiveFilter] = useState<'todos' | 'aether' | 'festival' | 'obsidian'>('todos');
+  const [activeFilter, setActiveFilter] = useState<'todos' | 'coldplay' | 'weeknd' | 'alok'>('todos');
 
   // Filter shows based on search term and category filter
   const filteredShows = shows.filter((show) => {
@@ -15,9 +15,9 @@ const ShowCatalog: React.FC = () => {
 
     const matchesCategory =
       activeFilter === 'todos' ||
-      (activeFilter === 'aether' && show.artist === 'Aether') ||
-      (activeFilter === 'festival' && show.artist === 'Vários Artistas') ||
-      (activeFilter === 'obsidian' && show.artist === 'Obsidian Project');
+      (activeFilter === 'coldplay' && show.artist === 'Coldplay') ||
+      (activeFilter === 'weeknd' && show.artist === 'The Weeknd') ||
+      (activeFilter === 'alok' && show.artist === 'Alok');
 
     return matchesSearch && matchesCategory;
   });
@@ -32,7 +32,7 @@ const ShowCatalog: React.FC = () => {
         {/* Cinematic Stage Image */}
         <img
           className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
-          alt="Nexus Arena Concert Stage"
+          alt="Coldplay Stage Concert"
           src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80"
         />
 
@@ -44,20 +44,20 @@ const ShowCatalog: React.FC = () => {
               EM ALTA AGORA
             </span>
             <span className="text-on-surface-variant text-xs font-montserrat font-semibold uppercase tracking-wider">
-              Aether Apresenta
+              Coldplay Apresenta
             </span>
           </div>
 
           <h1 className="font-montserrat font-extrabold text-4xl md:text-5xl text-primary mb-3 leading-tight tracking-tight">
-            Echoes World Tour
+            Music of the Spheres Tour
           </h1>
           <p className="text-on-surface-variant text-sm md:text-base mb-6 max-w-xl font-inter">
-            Prepare-se para uma jornada sensorial revolucionária no Rio de Janeiro. Entre na fila de espera inteligente exclusiva para o evento eletrônico mais aguardado do ano.
+            Prepare-se para um espetáculo inesquecível e sustentável de luzes, fogos e as pulseiras de LED icônicas em São Paulo. Garanta seu lugar na Fila Inteligente para o maior show do ano.
           </p>
 
           <div className="flex flex-wrap gap-4 items-center w-full">
             <button
-              onClick={() => joinQueue('aether-echoes')}
+              onClick={() => joinQueue('coldplay-spheres')}
               className="rose-gold-button px-8 py-3.5 flex items-center gap-2 text-sm tracking-wider uppercase"
             >
               Entrar na Fila
@@ -68,7 +68,7 @@ const ShowCatalog: React.FC = () => {
                 LOCAL
               </span>
               <span className="text-primary text-sm font-bold font-montserrat">
-                Maracanã, Rio de Janeiro
+                Estádio do Morumbi, São Paulo
               </span>
             </div>
           </div>
@@ -79,7 +79,7 @@ const ShowCatalog: React.FC = () => {
       <section className="flex flex-col md:flex-row items-center justify-between gap-4 w-full">
         {/* Category Filters */}
         <div className="flex flex-wrap gap-2 w-full md:w-auto">
-          {(['todos', 'aether', 'festival', 'obsidian'] as const).map((filter) => (
+          {(['todos', 'coldplay', 'weeknd', 'alok'] as const).map((filter) => (
             <button
               key={filter}
               onClick={() => setActiveFilter(filter)}
@@ -90,9 +90,9 @@ const ShowCatalog: React.FC = () => {
               }`}
             >
               {filter === 'todos' && 'Todos os Shows'}
-              {filter === 'aether' && 'Aether'}
-              {filter === 'festival' && 'Festivais'}
-              {filter === 'obsidian' && 'Obsidian Project'}
+              {filter === 'coldplay' && 'Coldplay'}
+              {filter === 'weeknd' && 'The Weeknd'}
+              {filter === 'alok' && 'Alok'}
             </button>
           ))}
         </div>

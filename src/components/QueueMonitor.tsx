@@ -80,10 +80,10 @@ const QueueMonitor: React.FC = () => {
       {/* Title Header */}
       <div>
         <h2 className="font-montserrat font-extrabold text-2xl tracking-tight text-primary">
-          Stitch: The Intelligent Queue
+          FilaVibe: Fila Virtual Inteligente
         </h2>
         <p className="text-xs text-on-surface-variant font-inter uppercase tracking-widest mt-0.5">
-          Fila Inteligente Stitch para compra de ingressos
+          Fila Virtual Inteligente para compra de ingressos
         </p>
       </div>
 

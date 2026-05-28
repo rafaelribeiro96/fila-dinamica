@@ -7,7 +7,7 @@ const CheckoutScreen: React.FC = () => {
   if (!selectedShow) return null;
 
   // Generate a random ticket hash for immersive detail
-  const ticketCode = `TKT-${Math.floor(100000 + Math.random() * 900000)}-UFRJ`;
+  const ticketCode = `TKT-${Math.floor(100000 + Math.random() * 900000)}-SEC`;
 
   return (
     <div className="w-full max-w-lg mx-auto py-12 px-4 animate-fade-in">
@@ -87,9 +87,9 @@ const CheckoutScreen: React.FC = () => {
             </div>
           </div>
 
-          {/* Ticket Academic Stamp */}
+          {/* Ticket Security Stamp */}
           <div className="bg-[#1f2221] px-6 py-3 border-t border-outline-variant/20 flex justify-between items-center text-[10px] text-on-surface-variant">
-            <span>MBA Software Engineering - UFRJ</span>
+            <span>FilaVibe Official Ticket</span>
             <span className="font-bold text-primary">VALOR: {selectedShow.price}</span>
           </div>
         </div>

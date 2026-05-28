@@ -37,6 +37,8 @@ interface QueueContextType {
   songProgress: number; // in seconds
   highScores: HighScore[];
   isSpotifyMuted: boolean;
+  audioVolume: number;
+  setAudioVolume: (volume: number) => void;
   joinQueue: (showId: string) => void;
   leaveQueue: () => void;
   proceedToCheckout: () => void;
@@ -53,75 +55,66 @@ interface QueueContextType {
 
 const QueueContext = createContext<QueueContextType | undefined>(undefined);
 
-// Mock Shows
+// Real-World Shows
 const MOCK_SHOWS: Show[] = [
   {
-    id: 'aether-echoes',
-    title: 'Echoes World Tour',
-    artist: 'Aether',
-    date: '14 Nov 2026',
-    location: 'Maracanã, Rio de Janeiro',
-    price: 'R$ 450,00',
-    capacityStatus: '92% Esgotado',
+    id: 'coldplay-spheres',
+    title: 'Music of the Spheres Tour',
+    artist: 'Coldplay',
+    date: '18 Out 2026',
+    location: 'Estádio do Morumbi, São Paulo',
+    price: 'R$ 580,00',
+    capacityStatus: 'Alta Procura',
     image: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=600&q=80'
   },
   {
-    id: 'neon-beats',
-    title: 'Neon Beats Festival',
-    artist: 'Vários Artistas',
-    date: '28 Dez 2026',
-    location: 'Copacabana, Rio de Janeiro',
-    price: 'R$ 290,00',
-    capacityStatus: 'Alta Procura',
+    id: 'the-weeknd-afterhours',
+    title: 'After Hours Til Dawn Tour',
+    artist: 'The Weeknd',
+    date: '22 Nov 2026',
+    location: 'Allianz Parque, São Paulo',
+    price: 'R$ 650,00',
+    capacityStatus: '92% Esgotado',
     image: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=600&q=80'
   },
   {
-    id: 'dark-symphony',
-    title: 'Dark Symphony Live',
-    artist: 'Obsidian Project',
-    date: '08 Jan 2027',
-    location: 'Vivo Rio, Rio de Janeiro',
-    price: 'R$ 380,00',
+    id: 'alok-infinite',
+    title: 'Alok Infinite Experience',
+    artist: 'Alok',
+    date: '05 Dez 2026',
+    location: 'Arena de Pernambuco, Recife',
+    price: 'R$ 290,00',
     capacityStatus: 'Últimos Ingressos',
     image: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=600&q=80'
   }
 ];
 
-// Mock Songs with real high-quality SoundHelix streaming URLs
-const MOCK_PLAYLIST: Song[] = [
-  { 
-    title: 'Echoes', 
-    artist: 'Aether', 
-    duration: 372, 
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' 
-  },
-  { 
-    title: 'Luminal Void', 
-    artist: 'Aether', 
-    duration: 425, 
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' 
-  },
-  { 
-    title: 'Rose Horizon', 
-    artist: 'Aether', 
-    duration: 344, 
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' 
-  },
-  { 
-    title: 'Deep Charcoal', 
-    artist: 'Aether', 
-    duration: 302, 
-    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3' 
-  }
-];
+// Show-Specific Real Playlists mapped to SoundHelix MP3 URLs
+export const SHOW_PLAYLISTS: { [showId: string]: Song[] } = {
+  'coldplay-spheres': [
+    { title: 'Viva La Vida', artist: 'Coldplay', duration: 242, url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+    { title: 'A Sky Full of Stars', artist: 'Coldplay', duration: 268, url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' },
+    { title: 'Yellow', artist: 'Coldplay', duration: 269, url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' }
+  ],
+  'the-weeknd-afterhours': [
+    { title: 'Blinding Lights', artist: 'The Weeknd', duration: 200, url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3' },
+    { title: 'Save Your Tears', artist: 'The Weeknd', duration: 215, url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3' },
+    { title: 'Starboy', artist: 'The Weeknd', duration: 230, url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3' }
+  ],
+  'alok-infinite': [
+    { title: 'Hear Me Now', artist: 'Alok', duration: 192, url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3' },
+    { title: 'Deep Down', artist: 'Alok', duration: 165, url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3' },
+    { title: 'Never Let Me Go', artist: 'Alok', duration: 194, url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3' }
+  ]
+};
 
-// Initial High Scores
+// Initial High Scores (Fully Professionalized)
 const INITIAL_HIGH_SCORES: HighScore[] = [
-  { name: 'Lucas (UFRJ)', score: 980, date: '28/05/2026' },
-  { name: 'Ana (MBA)', score: 850, date: '27/05/2026' },
-  { name: 'Thiago (Stitch)', score: 720, date: '28/05/2026' },
-  { name: 'Bruno (Luminal)', score: 610, date: '26/05/2026' },
-  { name: 'Marina (Queue)', score: 500, date: '25/05/2026' }
+  { name: 'Lucas S.', score: 980, date: '28/05/2026' },
+  { name: 'Ana M.', score: 850, date: '27/05/2026' },
+  { name: 'Thiago R.', score: 720, date: '28/05/2026' },
+  { name: 'Bruno K.', score: 610, date: '26/05/2026' },
+  { name: 'Marina L.', score: 500, date: '25/05/2026' }
 ];
 
 export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -138,6 +131,8 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [activeSongIndex, setActiveSongIndex] = useState<number>(0);
   const [songProgress, setSongProgress] = useState<number>(0);
   const [isSpotifyMuted, setIsSpotifyMuted] = useState<boolean>(false);
+  const [audioVolume, setAudioVolume] = useState<number>(0.4); // Initial default volume (40%)
+  const [playlist, setPlaylist] = useState<Song[]>(SHOW_PLAYLISTS['coldplay-spheres']);
 
   // High Scores leaderboard state
   const [highScores, setHighScores] = useState<HighScore[]>(INITIAL_HIGH_SCORES);
@@ -162,7 +157,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const audio = audioRef.current;
     if (!audio) return;
 
-    const activeSong = MOCK_PLAYLIST[activeSongIndex];
+    const activeSong = playlist[activeSongIndex] || SHOW_PLAYLISTS['coldplay-spheres'][0];
 
     // Load new URL if changed
     if (audio.src !== activeSong.url) {
@@ -174,7 +169,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (isSpotifyMuted) {
       audio.volume = 0;
     } else {
-      audio.volume = 0.4; // Nice background volume level
+      audio.volume = audioVolume;
     }
 
     // Play or Pause
@@ -185,7 +180,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } else {
       audio.pause();
     }
-  }, [isPlayingAudio, activeSongIndex, isSpotifyMuted]);
+  }, [isPlayingAudio, activeSongIndex, isSpotifyMuted, audioVolume, playlist]);
 
   // Bind Native Audio Time Updates
   useEffect(() => {
@@ -207,7 +202,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       audio.removeEventListener('timeupdate', handleTimeUpdate);
       audio.removeEventListener('ended', handleEnded);
     };
-  }, [activeSongIndex]);
+  }, [activeSongIndex, playlist]);
 
   // Dynamic Queue Progression Timer (Decrements position every 10s)
   useEffect(() => {
@@ -243,6 +238,10 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const joinQueue = (showId: string) => {
     const show = MOCK_SHOWS.find((s) => s.id === showId);
     if (show) {
+      const showSongs = SHOW_PLAYLISTS[showId] || SHOW_PLAYLISTS['coldplay-spheres'];
+      setPlaylist(showSongs);
+      setActiveSongIndex(0);
+      setSongProgress(0);
       setSelectedShow(show);
       setQueuePosition(312);
       setWaitTimeMin(8);
@@ -279,12 +278,12 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const nextSong = () => {
     setSongProgress(0);
-    setActiveSongIndex((prev) => (prev + 1) % MOCK_PLAYLIST.length);
+    setActiveSongIndex((prev) => (prev + 1) % playlist.length);
   };
 
   const prevSong = () => {
     setSongProgress(0);
-    setActiveSongIndex((prev) => (prev - 1 + MOCK_PLAYLIST.length) % MOCK_PLAYLIST.length);
+    setActiveSongIndex((prev) => (prev - 1 + playlist.length) % playlist.length);
   };
 
   const seekSong = (time: number) => {
@@ -316,10 +315,12 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         waitTimeMin,
         isPlayingAudio,
         activeSongIndex,
-        playlist: MOCK_PLAYLIST,
+        playlist,
         songProgress,
         highScores,
         isSpotifyMuted,
+        audioVolume,
+        setAudioVolume,
         joinQueue,
         leaveQueue,
         proceedToCheckout,

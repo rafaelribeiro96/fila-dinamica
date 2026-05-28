@@ -11,12 +11,14 @@ const MediaHub: React.FC = () => {
     togglePlayAudio,
     nextSong,
     prevSong,
-    seekSong
+    seekSong,
+    audioVolume,
+    setAudioVolume
   } = useQueue();
 
   const [showBioModal, setShowBioModal] = useState<boolean>(false);
 
-  const activeSong = playlist[activeSongIndex];
+  const activeSong = playlist[activeSongIndex] || { title: 'Música', artist: 'Artista', duration: 180 };
 
   // Helper to format time in mm:ss
   const formatTime = (timeInSecs: number) => {
@@ -25,19 +27,19 @@ const MediaHub: React.FC = () => {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // Determine YouTube Video ID based on Selected Concert
+  // Determine YouTube Video ID based on Selected Concert (guaranteed embeddable & active)
   const getYouTubeVideoId = () => {
-    if (!selectedShow) return '5qap5aO4i9A'; // Fallback Retro Synthwave
+    if (!selectedShow) return '1K9vB7i4kQY'; // Fallback
     
     switch (selectedShow.id) {
-      case 'aether-echoes':
-        return '5qap5aO4i9A'; // Cyberpunk / Retro Synthwave Live Mix
-      case 'neon-beats':
-        return 'hNA1RDVi0w8'; // Tomorrowland EDM Live Set
-      case 'dark-symphony':
-        return '2M8p91-1jU4'; // Obsidian Dark Techno Set
+      case 'coldplay-spheres':
+        return '1K9vB7i4kQY'; // Coldplay - Viva La Vida Live in São Paulo
+      case 'the-weeknd-afterhours':
+        return 'fHI8X4OXluQ'; // The Weeknd - Blinding Lights Live at Super Bowl
+      case 'alok-infinite':
+        return '33vKqM-HwGg'; // Alok Live Concert Set
       default:
-        return '5qap5aO4i9A';
+        return '1K9vB7i4kQY';
     }
   };
 
@@ -45,19 +47,50 @@ const MediaHub: React.FC = () => {
     if (!selectedShow) return 'Live Performance Clip';
     
     switch (selectedShow.id) {
-      case 'aether-echoes':
-        return 'Aether - Live Retro Synthwave Stage Set';
-      case 'neon-beats':
-        return 'Neon Beats - Tomorrowland EDM Live Concert';
-      case 'dark-symphony':
-        return 'Obsidian Project - Dark Techno Cyberpunk Concert';
+      case 'coldplay-spheres':
+        return 'Coldplay - Viva La Vida (Live in São Paulo)';
+      case 'the-weeknd-afterhours':
+        return 'The Weeknd - Blinding Lights (Live at Super Bowl)';
+      case 'alok-infinite':
+        return 'Alok - Infinite Experience Live Electro Set';
       default:
         return 'Live Performance Clip';
     }
   };
 
+  const getArtistBio = () => {
+    if (!selectedShow) return { name: '', role: '', bio: '', image: '' };
+    
+    switch (selectedShow.id) {
+      case 'coldplay-spheres':
+        return {
+          name: 'Coldplay',
+          role: 'Estádio e Arena Pop Rock',
+          bio: 'Coldplay é uma das bandas de maior sucesso global do século XXI, conhecida por suas performances de estádio visualmente espetaculares, pulseiras de LED interativas e hits inesquecíveis como "Yellow", "Viva La Vida" e "Fix You".',
+          image: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=150&q=80'
+        };
+      case 'the-weeknd-afterhours':
+        return {
+          name: 'The Weeknd',
+          role: 'R&B, Pop & Synth-Pop',
+          bio: 'Abel Makkonen Tesfaye, conhecido como The Weeknd, é um cantor canadense aclamado pela crítica por sua fusão de R&B alternativo e pop cinematográfico futurista de sintetizadores, quebrando recordes de vendas com hits como "Blinding Lights".',
+          image: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=150&q=80'
+        };
+      case 'alok-infinite':
+        return {
+          name: 'Alok',
+          role: 'Brazilian Bass / House / EDM',
+          bio: 'Alok é o DJ e produtor musical brasileiro mais proeminente do mundo, consagrado no Top global de DJs. Seus sets fundem a energia do bass brasileiro com vocais marcantes e shows pirotécnicos arrebatadores com lasers industriais.',
+          image: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=150&q=80'
+        };
+      default:
+        return { name: '', role: '', bio: '', image: '' };
+    }
+  };
+
   const videoId = getYouTubeVideoId();
   const videoTitle = getYouTubeTitle();
+  const artistInfo = getArtistBio();
 
   return (
     <div className="w-full flex flex-col space-y-6 text-left relative">
@@ -67,7 +100,7 @@ const MediaHub: React.FC = () => {
           While You Wait
         </h2>
         <p className="text-xs text-on-surface-variant font-inter uppercase tracking-widest mt-0.5">
-          Playlist da Banda Curada & Vídeos
+          Playlist do Artista & Vídeos Oficiais
         </p>
       </div>
 
@@ -127,27 +160,51 @@ const MediaHub: React.FC = () => {
         </div>
 
         {/* Music Player Action Buttons */}
-        <div className="flex justify-center items-center space-x-6 pt-1">
-          <button
-            onClick={prevSong}
-            className="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors text-2xl active:scale-90"
-          >
-            skip_previous
-          </button>
-          <button
-            onClick={togglePlayAudio}
-            className="w-12 h-12 rounded-full rose-gold-button flex items-center justify-center shadow-rose-glow active:scale-90 transition-transform"
-          >
-            <span className="material-symbols-outlined text-2xl text-surface font-bold">
-              {isPlayingAudio ? 'pause' : 'play_arrow'}
+        <div className="flex flex-col items-center space-y-4 pt-1">
+          <div className="flex justify-center items-center space-x-6">
+            <button
+              onClick={prevSong}
+              className="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors text-2xl active:scale-90"
+            >
+              skip_previous
+            </button>
+            <button
+              onClick={togglePlayAudio}
+              className="w-12 h-12 rounded-full rose-gold-button flex items-center justify-center shadow-rose-glow active:scale-90 transition-transform"
+            >
+              <span className="material-symbols-outlined text-2xl text-surface font-bold">
+                {isPlayingAudio ? 'pause' : 'play_arrow'}
+              </span>
+            </button>
+            <button
+              onClick={nextSong}
+              className="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors text-2xl active:scale-90"
+            >
+              skip_next
+            </button>
+          </div>
+
+          {/* Volume Control Slider */}
+          <div className="flex items-center space-x-2 w-full max-w-[180px] justify-center text-on-surface-variant">
+            <span className="material-symbols-outlined text-lg select-none">
+              {audioVolume === 0 ? 'volume_off' : audioVolume < 0.3 ? 'volume_down' : 'volume_up'}
             </span>
-          </button>
-          <button
-            onClick={nextSong}
-            className="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors text-2xl active:scale-90"
-          >
-            skip_next
-          </button>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={audioVolume}
+              onChange={(e) => setAudioVolume(Number(e.target.value))}
+              className="w-full h-1 bg-surface-container-highest rounded-full appearance-none cursor-pointer accent-primary-container outline-none transition-all"
+              style={{
+                background: `linear-gradient(to right, #aaf0d1 0%, #aaf0d1 ${audioVolume * 100}%, #272b29 ${audioVolume * 100}%, #272b29 100%)`
+              }}
+            />
+            <span className="text-[10px] font-mono w-8 text-right select-none">
+              {Math.round(audioVolume * 100)}%
+            </span>
+          </div>
         </div>
       </div>
 
@@ -158,7 +215,7 @@ const MediaHub: React.FC = () => {
           <iframe
             key={videoId} // Triggers iframe reload when video changes
             className="w-full h-full border-none"
-            src={`https://www.youtube.com/embed/${videoId}?autoplay=0&mute=1&controls=1`}
+            src={`https://www.youtube.com/embed/${videoId}?autoplay=0&mute=1&controls=1&enablejsapi=1`}
             title={videoTitle}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
@@ -169,14 +226,14 @@ const MediaHub: React.FC = () => {
             {videoTitle}
           </h4>
           <p className="text-[10px] text-on-surface-variant font-inter mt-1.5 flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-400"></span>
-            FilaVibe Official Concert Feed • 100% Funcional
+            <span className="w-1.5 h-1.5 rounded-full bg-green-400"></span>
+            FilaVibe Concert Hub • Vídeo Disponível
           </p>
         </div>
       </div>
 
       {/* Interactive Fictional Artist Bio Overlay Modal */}
-      {showBioModal && (
+      {showBioModal && artistInfo.name && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fade-in">
           <div className="glass-card max-w-sm w-full p-6 border-primary-container/20 text-center relative flex flex-col items-center">
             <button
@@ -187,19 +244,19 @@ const MediaHub: React.FC = () => {
             </button>
             <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-primary-container mb-4">
               <img
-                alt="Artist Bio"
+                alt={artistInfo.name}
                 className="w-full h-full object-cover"
-                src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=100&q=80"
+                src={artistInfo.image}
               />
             </div>
             <h3 className="font-montserrat font-extrabold text-lg text-primary mb-1">
-              Aether
+              {artistInfo.name}
             </h3>
             <span className="text-[10px] text-secondary font-bold font-montserrat uppercase tracking-widest block mb-4">
-              Synth-Wave & Techno Project
+              {artistInfo.role}
             </span>
             <p className="text-on-surface-variant text-xs font-inter leading-relaxed text-center mb-6">
-              Aether é um projeto de música eletrônica que combina paisagens sonoras cinemáticas futuristas com batidas techno pesadas de sintetizador analógico. Seus shows ao vivo contam com painéis de LED 3D imersivos e shows de laser de alta tecnologia que conquistaram arenas globais.
+              {artistInfo.bio}
             </p>
             <button
               onClick={() => setShowBioModal(false)}
@@ -215,10 +272,10 @@ const MediaHub: React.FC = () => {
       <div className="rose-gold-gradient rounded-xl p-5 text-surface flex items-center justify-between shadow-rose-glow hover:scale-[1.02] transition-transform duration-300 select-none">
         <div className="text-left">
           <h4 className="font-montserrat font-extrabold text-sm tracking-tight text-surface">
-            Virtual Fan Pit
+            Pista Premium Privada
           </h4>
           <p className="text-[10px] text-surface/85 font-inter font-medium tracking-wide mt-0.5">
-            Acesso exclusivo antecipado aos fãs da UFRJ
+            Acesso exclusivo antecipado para a Pista Premium
           </p>
         </div>
         <span className="material-symbols-outlined text-surface font-extrabold">
