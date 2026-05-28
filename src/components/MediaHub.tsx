@@ -3,13 +3,15 @@ import { useQueue } from '../context/QueueContext';
 
 const MediaHub: React.FC = () => {
   const {
+    selectedShow,
     isPlayingAudio,
     activeSongIndex,
     playlist,
     songProgress,
     togglePlayAudio,
     nextSong,
-    prevSong
+    prevSong,
+    seekSong
   } = useQueue();
 
   const [showBioModal, setShowBioModal] = useState<boolean>(false);
@@ -23,7 +25,39 @@ const MediaHub: React.FC = () => {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const activeProgressPercent = (songProgress / activeSong.duration) * 100;
+  // Determine YouTube Video ID based on Selected Concert
+  const getYouTubeVideoId = () => {
+    if (!selectedShow) return '5qap5aO4i9A'; // Fallback Retro Synthwave
+    
+    switch (selectedShow.id) {
+      case 'aether-echoes':
+        return '5qap5aO4i9A'; // Cyberpunk / Retro Synthwave Live Mix
+      case 'neon-beats':
+        return 'hNA1RDVi0w8'; // Tomorrowland EDM Live Set
+      case 'dark-symphony':
+        return '2M8p91-1jU4'; // Obsidian Dark Techno Set
+      default:
+        return '5qap5aO4i9A';
+    }
+  };
+
+  const getYouTubeTitle = () => {
+    if (!selectedShow) return 'Live Performance Clip';
+    
+    switch (selectedShow.id) {
+      case 'aether-echoes':
+        return 'Aether - Live Retro Synthwave Stage Set';
+      case 'neon-beats':
+        return 'Neon Beats - Tomorrowland EDM Live Concert';
+      case 'dark-symphony':
+        return 'Obsidian Project - Dark Techno Cyberpunk Concert';
+      default:
+        return 'Live Performance Clip';
+    }
+  };
+
+  const videoId = getYouTubeVideoId();
+  const videoTitle = getYouTubeTitle();
 
   return (
     <div className="w-full flex flex-col space-y-6 text-left relative">
@@ -73,16 +107,19 @@ const MediaHub: React.FC = () => {
           </div>
         </div>
 
-        {/* Timeline Progress Bar */}
+        {/* Timeline Interactive Progress Seek Slider */}
         <div className="space-y-1">
-          <div className="w-full h-1 bg-surface-container-highest rounded-full relative overflow-hidden">
-            <div
-              className="h-full bg-primary-container transition-all duration-300 relative shadow-mint-glow"
-              style={{ width: `${activeProgressPercent}%` }}
-            >
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2.5 h-2.5 bg-primary-container rounded-full shadow-[0_0_8px_#aaf0d1]"></div>
-            </div>
-          </div>
+          <input
+            type="range"
+            min={0}
+            max={activeSong.duration}
+            value={songProgress}
+            onChange={(e) => seekSong(Number(e.target.value))}
+            className="w-full h-1 bg-surface-container-highest rounded-full appearance-none cursor-pointer accent-primary-container outline-none transition-all"
+            style={{
+              background: `linear-gradient(to right, #aaf0d1 0%, #aaf0d1 ${(songProgress / activeSong.duration) * 100}%, #272b29 ${(songProgress / activeSong.duration) * 100}%, #272b29 100%)`
+            }}
+          />
           <div className="flex justify-between text-[10px] text-on-surface-variant font-semibold font-inter">
             <span>{formatTime(songProgress)}</span>
             <span>{formatTime(activeSong.duration)}</span>
@@ -114,25 +151,26 @@ const MediaHub: React.FC = () => {
         </div>
       </div>
 
-      {/* YouTube Concept Live Video Feed */}
+      {/* YouTube Live Visualizer Concert Feed */}
       <div id="video-right" className="glass-card rounded-xl overflow-hidden border-primary/10 shadow-2xl flex flex-col">
         <div className="relative aspect-video w-full bg-black">
-          {/* Active YouTube live embed */}
+          {/* Active dynamic YouTube live embed */}
           <iframe
+            key={videoId} // Triggers iframe reload when video changes
             className="w-full h-full border-none"
-            src="https://www.youtube.com/embed/5qap5aO4i9A?autoplay=0&mute=1&controls=1"
-            title="Live Performance Clip"
+            src={`https://www.youtube.com/embed/${videoId}?autoplay=0&mute=1&controls=1`}
+            title={videoTitle}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
           ></iframe>
         </div>
         <div className="p-4 text-left">
           <h4 className="font-montserrat font-bold text-sm text-primary line-clamp-2 leading-tight">
-            Live Performance Clip: Echoes World Tour 2024
+            {videoTitle}
           </h4>
           <p className="text-[10px] text-on-surface-variant font-inter mt-1.5 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-red-400"></span>
-            Stitch Official • 12K Assistindo
+            FilaVibe Official Concert Feed • 100% Funcional
           </p>
         </div>
       </div>

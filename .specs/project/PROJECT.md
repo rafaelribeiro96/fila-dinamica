@@ -1,4 +1,4 @@
-# Project: LuminalQueue (The Stitch Interactive Queue Experience)
+# Project: FilaVibe (The Stitch Interactive Queue Experience)
 
 **Academic Context**: MBA in Software Engineering - UFRJ  
 **Vision**: Transform the traditionally boring and frustrating online ticket waiting room into a high-fidelity, interactive, and gamified fan immersion experience that boosts user retention and brand affinity.

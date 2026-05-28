@@ -21,6 +21,7 @@ export interface Song {
   title: string;
   artist: string;
   duration: number; // in seconds
+  url: string; // Real MP3 audio streaming URL!
 }
 
 interface QueueContextType {
@@ -35,6 +36,7 @@ interface QueueContextType {
   playlist: Song[];
   songProgress: number; // in seconds
   highScores: HighScore[];
+  isSpotifyMuted: boolean;
   joinQueue: (showId: string) => void;
   leaveQueue: () => void;
   proceedToCheckout: () => void;
@@ -45,6 +47,8 @@ interface QueueContextType {
   setSongProgress: (time: number) => void;
   addHighScore: (name: string, score: number) => void;
   simulateQueueStep: () => void;
+  setIsSpotifyMuted: (muted: boolean) => void;
+  seekSong: (time: number) => void;
 }
 
 const QueueContext = createContext<QueueContextType | undefined>(undefined);
@@ -83,12 +87,32 @@ const MOCK_SHOWS: Show[] = [
   }
 ];
 
-// Mock Songs
+// Mock Songs with real high-quality SoundHelix streaming URLs
 const MOCK_PLAYLIST: Song[] = [
-  { title: 'Echoes', artist: 'Aether', duration: 215 },
-  { title: 'Luminal Void', artist: 'Aether', duration: 180 },
-  { title: 'Rose Horizon', artist: 'Aether', duration: 242 },
-  { title: 'Deep Charcoal', artist: 'Aether', duration: 198 }
+  { 
+    title: 'Echoes', 
+    artist: 'Aether', 
+    duration: 372, 
+    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' 
+  },
+  { 
+    title: 'Luminal Void', 
+    artist: 'Aether', 
+    duration: 425, 
+    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3' 
+  },
+  { 
+    title: 'Rose Horizon', 
+    artist: 'Aether', 
+    duration: 344, 
+    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3' 
+  },
+  { 
+    title: 'Deep Charcoal', 
+    artist: 'Aether', 
+    duration: 302, 
+    url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3' 
+  }
 ];
 
 // Initial High Scores
@@ -113,12 +137,77 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [isPlayingAudio, setIsPlayingAudio] = useState<boolean>(false);
   const [activeSongIndex, setActiveSongIndex] = useState<number>(0);
   const [songProgress, setSongProgress] = useState<number>(0);
+  const [isSpotifyMuted, setIsSpotifyMuted] = useState<boolean>(false);
 
   // High Scores leaderboard state
   const [highScores, setHighScores] = useState<HighScore[]>(INITIAL_HIGH_SCORES);
 
-  // Audio timer ref
-  const audioIntervalRef = useRef<any | null>(null);
+  // Native HTML5 Audio Ref
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Initialize native HTML5 Audio object on mount
+  useEffect(() => {
+    audioRef.current = new Audio();
+    
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  // Synchronize native audio state with context states
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const activeSong = MOCK_PLAYLIST[activeSongIndex];
+
+    // Load new URL if changed
+    if (audio.src !== activeSong.url) {
+      audio.src = activeSong.url;
+      audio.load();
+    }
+
+    // Handle Volume / Muting
+    if (isSpotifyMuted) {
+      audio.volume = 0;
+    } else {
+      audio.volume = 0.4; // Nice background volume level
+    }
+
+    // Play or Pause
+    if (isPlayingAudio) {
+      audio.play().catch((err) => {
+        console.log('Audio autoplay blocked by browser sandbox:', err);
+      });
+    } else {
+      audio.pause();
+    }
+  }, [isPlayingAudio, activeSongIndex, isSpotifyMuted]);
+
+  // Bind Native Audio Time Updates
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const handleTimeUpdate = () => {
+      setSongProgress(Math.floor(audio.currentTime));
+    };
+
+    const handleEnded = () => {
+      nextSong();
+    };
+
+    audio.addEventListener('timeupdate', handleTimeUpdate);
+    audio.addEventListener('ended', handleEnded);
+
+    return () => {
+      audio.removeEventListener('timeupdate', handleTimeUpdate);
+      audio.removeEventListener('ended', handleEnded);
+    };
+  }, [activeSongIndex]);
 
   // Dynamic Queue Progression Timer (Decrements position every 10s)
   useEffect(() => {
@@ -127,36 +216,13 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (currentScreen === 'queue' && queuePosition > 1) {
       queueInterval = setInterval(() => {
         simulateQueueStep();
-      }, 10000); // 10 seconds ticks
+      }, 10000);
     }
 
     return () => {
       if (queueInterval) clearInterval(queueInterval);
     };
   }, [currentScreen, queuePosition]);
-
-  // Audio progress bar timer
-  useEffect(() => {
-    if (isPlayingAudio) {
-      audioIntervalRef.current = setInterval(() => {
-        setSongProgress((prev) => {
-          const activeSong = MOCK_PLAYLIST[activeSongIndex];
-          if (prev >= activeSong.duration) {
-            // Auto loop to next song
-            nextSong();
-            return 0;
-          }
-          return prev + 1;
-        });
-      }, 1000);
-    } else {
-      if (audioIntervalRef.current) clearInterval(audioIntervalRef.current);
-    }
-
-    return () => {
-      if (audioIntervalRef.current) clearInterval(audioIntervalRef.current);
-    };
-  }, [isPlayingAudio, activeSongIndex]);
 
   const simulateQueueStep = () => {
     setQueuePosition((prev) => {
@@ -181,7 +247,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setQueuePosition(312);
       setWaitTimeMin(8);
       setCurrentScreen('queue');
-      // Auto-start playlist to immerse the fan immediately
+      setIsSpotifyMuted(false);
       setIsPlayingAudio(true);
     }
   };
@@ -189,12 +255,17 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const leaveQueue = () => {
     setIsPlayingAudio(false);
     setSongProgress(0);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
     setCurrentScreen('catalog');
     setSelectedShow(null);
   };
 
   const proceedToCheckout = () => {
     setIsPlayingAudio(false);
+    if (audioRef.current) audioRef.current.pause();
     setCurrentScreen('checkout');
   };
 
@@ -216,6 +287,13 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setActiveSongIndex((prev) => (prev - 1 + MOCK_PLAYLIST.length) % MOCK_PLAYLIST.length);
   };
 
+  const seekSong = (time: number) => {
+    if (audioRef.current) {
+      audioRef.current.currentTime = time;
+      setSongProgress(Math.floor(time));
+    }
+  };
+
   const addHighScore = (name: string, score: number) => {
     const today = new Date();
     const formattedDate = `${today.getDate().toString().padStart(2, '0')}/${(today.getMonth() + 1).toString().padStart(2, '0')}/${today.getFullYear()}`;
@@ -223,7 +301,6 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     
     setHighScores((prev) => {
       const merged = [...prev, newEntry];
-      // Sort scores descending, slice top 5
       return merged.sort((a, b) => b.score - a.score).slice(0, 5);
     });
   };
@@ -242,6 +319,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         playlist: MOCK_PLAYLIST,
         songProgress,
         highScores,
+        isSpotifyMuted,
         joinQueue,
         leaveQueue,
         proceedToCheckout,
@@ -251,7 +329,9 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         prevSong,
         setSongProgress,
         addHighScore,
-        simulateQueueStep
+        simulateQueueStep,
+        setIsSpotifyMuted,
+        seekSong
       }}
     >
       {children}

@@ -28,7 +28,7 @@ const Layout: React.FC = () => {
             animation
           </span>
           <span className="font-montserrat font-bold text-2xl tracking-wider text-primary">
-            STITCH
+            FILAVIBE
           </span>
         </div>
 
@@ -130,7 +130,7 @@ const Layout: React.FC = () => {
       {/* Universal Footer */}
       <footer className="w-full bg-surface-dim/30 border-t border-outline-variant/10 px-6 py-4 flex flex-col md:flex-row items-center justify-between text-xs text-on-surface-variant font-inter">
         <div>
-          <span>© 2026 LuminalQueue Experience. Desenvolvido para fins acadêmicos.</span>
+          <span>© 2026 FilaVibe Experience. Desenvolvido para fins acadêmicos.</span>
         </div>
         <div className="flex space-x-6 mt-2 md:mt-0 font-montserrat font-semibold">
           <span>MBA Engenharia de Software - UFRJ</span>

@@ -14,12 +14,13 @@ interface Particle {
 }
 
 const RhythmGame: React.FC = () => {
-  const { highScores, addHighScore } = useQueue();
+  const { highScores, addHighScore, setIsSpotifyMuted } = useQueue();
 
   const [score, setScore] = useState<number>(0);
   const [combo, setCombo] = useState<number>(0);
   const [notes, setNotes] = useState<Note[]>([]);
   const [particles, setParticles] = useState<Particle[]>([]);
+  const [gameStarted, setGameStarted] = useState<boolean>(false);
   
   // Visual key presses indicators
   const [activeKeys, setActiveKeys] = useState<{ [key: string]: boolean }>({
@@ -34,12 +35,34 @@ const RhythmGame: React.FC = () => {
   const notesIdRef = useRef<number>(0);
   const gameLoopRef = useRef<number | null>(null);
   const spawnIntervalRef = useRef<any | null>(null);
+  
+  // Dedicated HTML5 Audio Ref for FilaVibe Rhythm Track
+  const gameAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const lanes = [0, 1, 2];
   const laneX = ['16.6%', '50%', '83.3%'];
 
-  // Spawn notes at regular interval
+  // Initialize Game Sound Track (Upbeat High Energy Synthwave Track) on mount
   useEffect(() => {
+    gameAudioRef.current = new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3');
+    gameAudioRef.current.loop = true;
+    gameAudioRef.current.volume = 0.5;
+
+    return () => {
+      if (gameAudioRef.current) {
+        gameAudioRef.current.pause();
+        gameAudioRef.current = null;
+      }
+    };
+  }, []);
+
+  // Spawn notes at regular interval when game starts
+  useEffect(() => {
+    if (!gameStarted) {
+      if (spawnIntervalRef.current) clearInterval(spawnIntervalRef.current);
+      return;
+    }
+
     spawnIntervalRef.current = setInterval(() => {
       const lane = Math.floor(Math.random() * lanes.length);
       const newNote: Note = {
@@ -54,10 +77,15 @@ const RhythmGame: React.FC = () => {
     return () => {
       if (spawnIntervalRef.current) clearInterval(spawnIntervalRef.current);
     };
-  }, []);
+  }, [gameStarted]);
 
   // Rhythm Game Loop (Updates falling note positions)
   useEffect(() => {
+    if (!gameStarted) {
+      if (gameLoopRef.current) cancelAnimationFrame(gameLoopRef.current);
+      return;
+    }
+
     const updatePositions = () => {
       setNotes((prevNotes) => {
         return prevNotes
@@ -85,10 +113,12 @@ const RhythmGame: React.FC = () => {
     return () => {
       if (gameLoopRef.current) cancelAnimationFrame(gameLoopRef.current);
     };
-  }, []);
+  }, [gameStarted]);
 
   // Keyboard Event Handlers
   useEffect(() => {
+    if (!gameStarted) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
       const key = e.key.toLowerCase();
       if (key === 'a' || key === 's' || key === 'd') {
@@ -112,10 +142,9 @@ const RhythmGame: React.FC = () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
     };
-  }, [notes, combo, score]);
+  }, [notes, combo, score, gameStarted]);
 
   const checkHit = (lane: number) => {
-
     setNotes((prevNotes) => {
       // Find the first active note in this lane in the hit-zone (approx top 78 to 93)
       const targetNote = prevNotes.find(
@@ -123,7 +152,6 @@ const RhythmGame: React.FC = () => {
       );
 
       if (targetNote) {
-        
         // Spawn Rose Gold hit particles
         const newParticle: Particle = {
           id: Math.random(),
@@ -146,6 +174,29 @@ const RhythmGame: React.FC = () => {
         return prevNotes;
       }
     });
+  };
+
+  const startGame = () => {
+    setScore(0);
+    setCombo(0);
+    setNotes([]);
+    setGameStarted(true);
+    setIsSpotifyMuted(true); // Auto mute background Spotify!
+    
+    if (gameAudioRef.current) {
+      gameAudioRef.current.currentTime = 0;
+      gameAudioRef.current.play().catch(err => console.log("Game audio failed:", err));
+    }
+  };
+
+  const stopGame = () => {
+    setGameStarted(false);
+    setIsSpotifyMuted(false); // Restore background Spotify!
+    setNotes([]);
+    
+    if (gameAudioRef.current) {
+      gameAudioRef.current.pause();
+    }
   };
 
   const handleSubmitScore = (e: React.FormEvent) => {
@@ -181,6 +232,27 @@ const RhythmGame: React.FC = () => {
       <div className="glass-card p-6 flex flex-col h-[520px] relative border-primary/10 shadow-2xl overflow-hidden justify-between">
         {/* Decorative ambient glowing lines */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_120%,rgba(255,178,188,0.06),transparent)] pointer-events-none"></div>
+
+        {/* Start Game Overlay HUD */}
+        {!gameStarted && (
+          <div className="absolute inset-0 z-40 bg-surface/95 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center animate-fade-in">
+            <span className="material-symbols-outlined text-secondary text-5xl mb-4 drop-shadow-[0_0_15px_rgba(255,178,188,0.6)]">
+              music_note
+            </span>
+            <h3 className="font-montserrat font-extrabold text-lg text-primary mb-2">
+              FilaVibe Rhythm Guitar
+            </h3>
+            <p className="text-on-surface-variant text-xs font-inter mb-6 max-w-xs leading-relaxed">
+              Jogue o mini-game Guitar Hero em tempo real. A música de fundo será silenciada automaticamente para que você ouça a batida do jogo!
+            </p>
+            <button
+              onClick={startGame}
+              className="px-8 py-3.5 rounded font-montserrat font-bold text-xs bg-primary-container text-surface hover:scale-[1.03] active:scale-95 transition-all shadow-mint-glow uppercase tracking-widest"
+            >
+              Iniciar Jogo
+            </button>
+          </div>
+        )}
 
         {/* Score & Combo HUD */}
         <div className="grid grid-cols-2 gap-4 bg-surface-container-low border border-outline-variant/20 rounded-lg p-3 z-10">
@@ -264,15 +336,23 @@ const RhythmGame: React.FC = () => {
           </div>
         </div>
 
-        {/* Submit Score triggers */}
-        <div className="z-10">
+        {/* Submit Score triggers & Quit Controls */}
+        <div className="z-10 flex flex-col gap-2">
           {score > 0 && !showSubmitScore ? (
-            <button
-              onClick={() => setShowSubmitScore(true)}
-              className="w-full py-2.5 rounded font-montserrat font-bold text-xs bg-primary-container text-surface hover:scale-[1.03] transition-all uppercase tracking-wider"
-            >
-              Registrar Recorde
-            </button>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setShowSubmitScore(true)}
+                className="flex-grow py-2.5 rounded font-montserrat font-bold text-xs bg-primary-container text-surface hover:scale-[1.03] transition-all uppercase tracking-wider"
+              >
+                Registrar Recorde
+              </button>
+              <button
+                onClick={stopGame}
+                className="px-4 py-2.5 rounded border border-red-400/40 text-red-400 hover:bg-red-400/10 font-montserrat font-bold text-xs uppercase"
+              >
+                Sair
+              </button>
+            </div>
           ) : showSubmitScore ? (
             <form onSubmit={handleSubmitScore} className="flex gap-2 animate-fade-in">
               <input
@@ -291,9 +371,17 @@ const RhythmGame: React.FC = () => {
               </button>
             </form>
           ) : (
-            <p className="text-[10px] text-on-surface-variant font-inter text-center leading-normal">
-              Pressione A, S, D no tempo certo para estourar notas e registrar seu recorde!
-            </p>
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-[10px] text-on-surface-variant font-inter leading-normal flex-1">
+                Teclas A, S, D funcionam apenas após iniciar.
+              </p>
+              <button
+                onClick={stopGame}
+                className="px-3.5 py-1 text-[9px] rounded border border-outline-variant/40 hover:bg-surface-container-high/40 text-on-surface-variant uppercase font-montserrat font-bold"
+              >
+                Parar Jogo
+              </button>
+            </div>
           )}
         </div>
       </div>
