@@ -22,12 +22,16 @@ const Layout: React.FC = () => {
     <div className="flex flex-col min-h-screen bg-surface selection:bg-secondary selection:text-surface">
       {/* Top Navbar */}
       <header className="sticky top-0 z-50 w-full bg-surface-dim/80 backdrop-blur-md border-b border-outline-variant/20 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center space-x-3">
+        <div 
+          onClick={leaveQueue}
+          className="flex items-center space-x-3 cursor-pointer group select-none"
+          title="Voltar ao Catálogo de Shows"
+        >
           {/* Logo Stitch */}
-          <span className="material-symbols-outlined text-primary-container text-3xl drop-shadow-[0_0_8px_rgba(170,240,209,0.4)]">
+          <span className="material-symbols-outlined text-primary-container text-3xl drop-shadow-[0_0_8px_rgba(170,240,209,0.4)] group-hover:scale-110 transition-transform">
             animation
           </span>
-          <span className="font-montserrat font-bold text-2xl tracking-wider text-primary">
+          <span className="font-montserrat font-bold text-2xl tracking-wider text-primary group-hover:text-primary-container transition-colors">
             FILAVIBE
           </span>
         </div>

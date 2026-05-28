@@ -173,7 +173,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     // Play or Pause
-    if (isPlayingAudio) {
+    if (isPlayingAudio && !isSpotifyMuted) {
       audio.play().catch((err) => {
         console.log('Audio autoplay blocked by browser sandbox:', err);
       });

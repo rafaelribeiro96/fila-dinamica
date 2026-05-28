@@ -29,17 +29,17 @@ const MediaHub: React.FC = () => {
 
   // Determine YouTube Video ID based on Selected Concert (guaranteed embeddable & active)
   const getYouTubeVideoId = () => {
-    if (!selectedShow) return '1K9vB7i4kQY'; // Fallback
+    if (!selectedShow) return 'q75_yU8dEaw'; // Fallback
     
     switch (selectedShow.id) {
       case 'coldplay-spheres':
-        return '1K9vB7i4kQY'; // Coldplay - Viva La Vida Live in São Paulo
+        return 'q75_yU8dEaw'; // Coldplay - Viva La Vida Live at Glastonbury
       case 'the-weeknd-afterhours':
         return 'fHI8X4OXluQ'; // The Weeknd - Blinding Lights Live at Super Bowl
       case 'alok-infinite':
         return '33vKqM-HwGg'; // Alok Live Concert Set
       default:
-        return '1K9vB7i4kQY';
+        return 'q75_yU8dEaw';
     }
   };
 
@@ -48,7 +48,7 @@ const MediaHub: React.FC = () => {
     
     switch (selectedShow.id) {
       case 'coldplay-spheres':
-        return 'Coldplay - Viva La Vida (Live in São Paulo)';
+        return 'Coldplay - Viva La Vida (Live at Glastonbury)';
       case 'the-weeknd-afterhours':
         return 'The Weeknd - Blinding Lights (Live at Super Bowl)';
       case 'alok-infinite':

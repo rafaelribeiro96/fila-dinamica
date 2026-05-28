@@ -32,21 +32,33 @@
   }
 }
 
-/* Custom Rhythm Game CSS Animations */
-@keyframes note-fall {
-  0% {
-    top: 0px;
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  100% {
-    top: 100%;
-    opacity: 1;
-  }
+/* ─────────────────────────────────────────
+   Guitar Hero — Rhythm Game Animations
+───────────────────────────────────────── */
+
+/* Screen shake on miss */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-0.5deg); }
+  40% { transform: translateX(6px) rotate(0.5deg); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
 }
 
+/* Hit feedback text pop + float up */
+@keyframes feedbackPop {
+  0%   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  40%  { opacity: 1; transform: translateX(-50%) translateY(-16px) scale(1.15); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-36px) scale(0.9); }
+}
+
+/* Result screen slide in */
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Original note class — kept for backward compat */
 .note {
   position: absolute;
   width: 32px;
@@ -114,4 +126,19 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #323633;
+}
+
+/* Flying Emojis Animation for waitroom distraction */
+@keyframes emojiFly {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.5);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-90px) translateX(var(--fly-angle, 0px)) scale(1.3) rotate(15deg);
+    opacity: 0;
+  }
 }
