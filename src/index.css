@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-surface text-primary font-inter antialiased;
+    background-color: #101412;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-montserrat font-bold tracking-tight text-primary;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-[#1e2220]/60 backdrop-blur-xl border border-primary/10 rounded-lg shadow-lg;
+  }
+
+  .rose-gold-gradient {
+    background: linear-gradient(135deg, #ffd9dd 0%, #ffb2bc 50%, #733641 100%);
+  }
+  
+  .rose-gold-button {
+    background: linear-gradient(135deg, #ffb2bc 0%, #733641 100%);
+    @apply text-surface font-montserrat font-bold rounded shadow-[0_0_15px_rgba(255,178,188,0.15)] hover:scale-105 active:scale-95 transition-all duration-200;
+  }
+  
+  .mint-glow-text {
+    @apply text-primary-container drop-shadow-[0_0_8px_rgba(170,240,209,0.5)];
+  }
+}
+
+/* Custom Rhythm Game CSS Animations */
+@keyframes note-fall {
+  0% {
+    top: 0px;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 1;
+  }
+}
+
+.note {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  box-shadow: 0 0 15px rgba(255, 178, 188, 0.6);
+  z-index: 20;
+}
+
+/* Pulsing opacity for active state chips */
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 15px rgba(170, 240, 209, 0.4);
+  }
+  50% {
+    opacity: 0.6;
+    box-shadow: 0 0 5px rgba(170, 240, 209, 0.1);
+  }
+}
+
+.pulse-glow-chip {
+  animation: pulse-glow 2s infinite ease-in-out;
+}
+
+/* Bobbing animation for queue avatars */
+@keyframes avatar-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.avatar-animated-1 {
+  animation: avatar-bob 2.4s infinite ease-in-out;
+}
+
+.avatar-animated-2 {
+  animation: avatar-bob 2.8s infinite ease-in-out;
+  animation-delay: 0.3s;
+}
+
+.avatar-animated-3 {
+  animation: avatar-bob 3.2s infinite ease-in-out;
+  animation-delay: 0.6s;
+}
+
+.avatar-animated-4 {
+  animation: avatar-bob 2.6s infinite ease-in-out;
+  animation-delay: 0.9s;
+}
+
+/* Hide scrollbar for clean web look */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #101412;
+}
+::-webkit-scrollbar-thumb {
+  background: #272b29;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #323633;
+}

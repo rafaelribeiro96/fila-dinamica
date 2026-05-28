@@ -1,0 +1,48 @@
+Product Requirements Document (PRD): The Stitch Interactive Queue Experience
+1. Project Overview
+Project Name: The Stitch Interactive Queue Experience
+Context: MBA in Software Engineering - UFRJ
+Core Value Proposition: Transform the traditionally frustrating online ticket waiting room into a high-fidelity, interactive, and gamified experience that increases user retention and brand affinity during high-demand sales events.
+
+2. Target Audience
+Primary: Tech-savvy concert-goers and music fans accustomed to high-demand "drop" style ticket sales.
+Secondary: Event organizers seeking to reduce "queue bounce" rates and provide a premium digital experience.
+3. Visual Identity & Design System
+Design System Name: Luminal Queue
+Theme: Ultra-Dark (Modern/Tech)
+Color Palette:
+Surface: Deep Black/Charcoal (#101412)
+Primary Accent: Mint Green (#aaf0d1) - Used for highlights, success states, and the user's position.
+Secondary Accent: Rose Gold - Used for primary CTAs and interactive highlights.
+Typography: Montserrat (Clean, modern, and professional).
+Aesthetic: Minimalist 3D avatars, glassmorphism effects, and glowing neon accents.
+4. Functional Specifications
+4.1 Event Selection (Gateway)
+Feature: A curated catalog of upcoming high-profile concerts and festivals.
+Components:
+Hero section for featured events (e.g., "Echoes World Tour").
+Search and filter functionality by artist, venue, or genre.
+Event cards displaying price, date, location, and real-time queue status.
+Goal: Drive users to "Join Queue" through a premium, low-friction discovery phase.
+4.2 The Intelligent Queue (Core Experience)
+Positional Intelligence: Real-time display of queue position (e.g., "312 of 5000") and estimated wait time.
+Dynamic Visualization: A moving queue of minimalist 3D avatars. The user's avatar is visually highlighted in Mint Green.
+Interactivity: Hovering over avatars reveals their position; the queue updates every 10 seconds to simulate forward progress.
+4.3 Integrated Media Hub ("While You Wait")
+Music Player: Functional Spotify-style player featuring a curated playlist for the specific event.
+Video Feed: YouTube-style integration for live performance clips or behind-the-scenes content.
+Goal: Keep the user engaged with relevant content without leaving the queue tab.
+4.4 Gamification ("Mode Game")
+Mini-game: A fully functional rhythm game (Guitar Hero style).
+Controls: Optimized for Keyboard (A, S, D) on Desktop and Touch Zones on Mobile.
+Mechanics: Real-time scoring, combo streaks, and particle effects (Rose Gold).
+Community: Localized leaderboards to foster a sense of competition and community among those waiting.
+5. Technical Requirements
+Responsive Design: Full parity between Desktop (3-column modular layout) and Mobile (optimized vertical stack).
+Performance: Smooth CSS animations for the queue and low-latency DOM updates for the rhythm game.
+Consistency: Universal Top Navigation and Footer (including academic context: MBA Software Engineering - UFRJ).
+6. Success Metrics
+Engagement Time: Average time spent in the queue tab.
+Mini-game Participation: Percentage of users who interact with the game mode.
+Conversion Rate: Percentage of users who complete the purchase once their turn arrives.
+Sentiment: Qualitative feedback on the "wait" experience compared to traditional static queues.

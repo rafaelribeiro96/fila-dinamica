@@ -1,0 +1,44 @@
+# Gemini/Antigravity Rules for this Project
+
+Always prioritize and leverage the Spec-Driven Development skill installed in this project.
+Skill Location: `.gemini/skills/tlc-spec-driven/SKILL.md` or `.antigravity/skills/tlc-spec-driven/SKILL.md`
+
+## Spec-Driven Development Integration
+
+When starting new work, planning features, mapping existing code, or executing tasks, follow the adaptive 4-phase pipeline (Specify, Design, Tasks, Execute) outlined in the skill instructions:
+1. **Specify**: Define clear, traceable requirements in `.specs/features/[feature]/spec.md` (or `.specs/project/PROJECT.md` for overall vision).
+2. **Design**: Describe architecture and component interactions in `.specs/features/[feature]/design.md` (for Large/Complex scopes).
+3. **Tasks**: Create a granular, dependency-mapped checklist with explicit verification criteria in `.specs/features/[feature]/tasks.md`.
+4. **Execute**: Build, verify each step locally, and commit atomically with requirement traceability.
+
+## Stitch Project Context & Templates (Stitch Interactive Queue Experience)
+
+All foundational requirements, design systems, and responsive HTML templates for our active project are located in the [stitch-import/](file:///c:/Users/rafaelRibeiro/Documents/Pessoal/Trabalho%20Fila%20Animada/stitch-import) directory:
+
+1. **Product Requirements Document (PRD)**: 
+   - Location: [Product Requirements](file:///c:/Users/rafaelRibeiro/Documents/Pessoal/Trabalho%20Fila%20Animada/stitch-import/Product%20Requirements)
+   - Scope: Gamified, interactive waiting room for high-demand ticket drops (MBA Software Engineering - UFRJ).
+2. **Design System (Luminal Queue)**:
+   - Location: [DESIGN.md](file:///c:/Users/rafaelRibeiro/Documents/Pessoal/Trabalho%20Fila%20Animada/stitch-import/Fila%20Interativa%20Experiencia/luminal_queue/DESIGN.md)
+   - Specs: Ultra-Dark theme (Surface `#101412`), Primary Accent Mint Green (`#aaf0d1` - glowing highlights, success states), Secondary Accent Rose Gold (`#ffb2bc` - CTAs & game accents), Montserrat (Headers) and Inter (Body).
+3. **Unified Composite Templates File**:
+   - Location: [!-- Stitch - Event Selection (Deskt.txt](file:///c:/Users/rafaelRibeiro/Documents/Pessoal/Trabalho%20Fila%20Animada/stitch-import/%21--%20Stitch%20-%20Event%20Selection%20%28Deskt.txt)
+   - This single file is a concatenated composite containing the complete HTML/Tailwind/JS code for all views. Reference these line ranges exactly when implementing features:
+     * **Event Selection (Desktop)**: Lines 1 - 330
+     * **Event Selection (Mobile)**: Lines 332 - 675
+     * **Interactive Queue - Mobile Version**: Lines 747 - 1049
+     * **Interactive Queue Experience (Desktop/Core)**: Lines 1051 - 1529 (includes position indicators, Spotify player, YouTube video feed, and the Rhythm Game with A/S/D keys).
+4. **Visual References**:
+   - High-fidelity `screen.png` mocks are located in the respective subdirectories of [Fila Interativa Experiencia/](file:///c:/Users/rafaelRibeiro/Documents/Pessoal/Trabalho%20Fila%20Animada/stitch-import/Fila%20Interativa%20Experiencia) to guide typography, layout, glow, and alignment.
+
+### Developer Guidance:
+When building out components or refactoring pages:
+- You **MUST** read the corresponding line range from [!-- Stitch - Event Selection (Deskt.txt](file:///c:/Users/rafaelRibeiro/Documents/Pessoal/Trabalho%20Fila%20Animada/stitch-import/%21--%20Stitch%20-%20Event%20Selection%20%28Deskt.txt) to copy templates, CSS structures, assets, and JS logic.
+- Conform strictly to the Luminal Queue tokens in `DESIGN.md` (colors, borders, glows, typography, corner roundedness).
+- Keep core sections (Event discovery gateway, dynamic avatar queue grid, integrated player/video hub, and keyboard-controlled rhythm mini-game) modularized and highly performant.
+
+### Harmonizing with Antigravity Native Planning Mode
+
+- **Specify Phase**: Anchor requirements in `.specs/features/[feature]/spec.md` directly to the `Product Requirements` PRD sections.
+- **State & Roadmap**: Initialize PROJECT.md and ROADMAP.md to track v1 features (Event Selection, Intelligent Queue, Media Hub, Rhythm Game). Update `STATE.md` with every decision.
+- **Verification**: Run local tests for queue updates, media player controls, and rhythm game logic. Mirror everything in `task.md`.
